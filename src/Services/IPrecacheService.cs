@@ -1,4 +1,4 @@
-namespace zResourcePrecacher7GC.Services;
+namespace zResourcePrecacher7MC.Services;
 
 using SwiftlyS2.Shared.Events;
 

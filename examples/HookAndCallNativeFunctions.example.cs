@@ -2,12 +2,12 @@ using Microsoft.Extensions.Logging;
 using SwiftlyS2.Shared.Memory;
 using SwiftlyS2.Shared.Misc;
 
-namespace zResourcePrecacher7GC;
+namespace zResourcePrecacher7MC;
 
 /// <summary>
 /// This is an example that shows how to hook and call native functions.
 /// </summary>
-public partial class zResourcePrecacher7GC
+public partial class zResourcePrecacher7MC
 {
 
   // Your delegate type of the function.

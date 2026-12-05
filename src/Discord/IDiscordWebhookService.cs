@@ -1,9 +1,9 @@
-namespace zResourcePrecacher7GC.Discord;
+namespace zResourcePrecacher7MC.Discord;
 
 using System.Threading;
 using System.Threading.Tasks;
-using zResourcePrecacher7GC.Config;
-using zResourcePrecacher7GC.Reporting;
+using zResourcePrecacher7MC.Config;
+using zResourcePrecacher7MC.Reporting;
 
 public interface IDiscordWebhookService
 {

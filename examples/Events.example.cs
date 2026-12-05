@@ -1,11 +1,11 @@
 using SwiftlyS2.Shared.Misc;
 
-namespace zResourcePrecacher7GC;
+namespace zResourcePrecacher7MC;
 
 /// <summary>
 /// This is an example that shows how to use events.
 /// </summary>
-public partial class zResourcePrecacher7GC
+public partial class zResourcePrecacher7MC
 {
   public void InitializeEvents()
   {

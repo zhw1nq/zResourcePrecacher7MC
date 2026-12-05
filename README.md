@@ -1,4 +1,4 @@
-# zResourcePrecacher7GC for Counter-Strike 2 (SwiftlyS2)
+# zResourcePrecacher7MC for Counter-Strike 2 (SwiftlyS2)
 
 An ultra-optimized, high-performance CS2 resource precacher plugin for **SwiftlyS2**. Automatically indexes workshop & custom VPK packages, registers engine precache items, logs detailed results, and sends execution summaries to **Discord via Webhooks** with a downloadable `[PASS]` log report file.
 
@@ -18,14 +18,14 @@ An ultra-optimized, high-performance CS2 resource precacher plugin for **Swiftly
 
 ## Installation
 
-1. Download the latest release `zResourcePrecacher7GC.zip`.
+1. Download the latest release `zResourcePrecacher7MC.zip`.
 2. Extract the archive into your SwiftlyS2 plugins directory:
    ```text
-   addons/swiftlys2/plugins/zResourcePrecacher7GC/
+   addons/swiftlys2/plugins/zResourcePrecacher7MC/
    ```
 3. Place any custom `.vpk` packages containing skins, agents, sounds, or particles into:
    ```text
-   addons/swiftlys2/plugins/zResourcePrecacher7GC/Assets/
+   addons/swiftlys2/plugins/zResourcePrecacher7MC/Assets/
    ```
 4. The plugin automatically generates `config.jsonc` upon initial startup.
 
@@ -35,7 +35,7 @@ An ultra-optimized, high-performance CS2 resource precacher plugin for **Swiftly
 
 ```jsonc
 {
-  "zResourcePrecacher7GC": {
+  "zResourcePrecacher7MC": {
     "Log": true,
     "VerboseLog": false,
     "ScanAssetsDirectory": true,
@@ -70,7 +70,7 @@ An ultra-optimized, high-performance CS2 resource precacher plugin for **Swiftly
     "Discord": {
       "Enabled": false,
       "WebhookUrl": "https://discord.com/api/webhooks/...",
-      "BotName": "zResourcePrecacher7GC",
+      "BotName": "zResourcePrecacher7MC",
       "AvatarUrl": "",
       "SendEmbed": true,
       "AttachLogFile": true,
@@ -104,7 +104,7 @@ When a map loads and precaching executes, a report like the following is generat
 
 ```text
 ================================================================================
-           zResourcePrecacher7GC - Resource Precache Execution Log
+           zResourcePrecacher7MC - Resource Precache Execution Log
 ================================================================================
 Timestamp       : 2026-11-10 02:45:12 UTC
 Server Name     : [VN] Competitive CS2 Server 128T
@@ -137,4 +137,4 @@ End of Precache Log.
 dotnet publish -c Release
 ```
 
-The compiled plugin and ready-to-deploy zip archive will be generated at `build/zResourcePrecacher7GC.zip`.
+The compiled plugin and ready-to-deploy zip archive will be generated at `build/zResourcePrecacher7MC.zip`.

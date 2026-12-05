@@ -1,4 +1,4 @@
-namespace zResourcePrecacher7GC.Reporting;
+namespace zResourcePrecacher7MC.Reporting;
 
 public interface IPrecacheReporter
 {

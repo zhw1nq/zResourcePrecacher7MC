@@ -1,7 +1,7 @@
-namespace zResourcePrecacher7GC.Events;
+namespace zResourcePrecacher7MC.Events;
 
 using SwiftlyS2.Shared.Events;
-using zResourcePrecacher7GC.Services;
+using zResourcePrecacher7MC.Services;
 
 public sealed class PrecacheEventListener
 {

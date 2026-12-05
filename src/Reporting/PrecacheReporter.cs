@@ -1,4 +1,4 @@
-namespace zResourcePrecacher7GC.Reporting;
+namespace zResourcePrecacher7MC.Reporting;
 
 using System;
 using System.IO;
@@ -22,7 +22,7 @@ public sealed class PrecacheReporter : IPrecacheReporter
         var sb = new StringBuilder(report.Items.Count * 90 + 512);
 
         sb.AppendLine("================================================================================");
-        sb.AppendLine("           zResourcePrecacher7GC - Resource Precache Execution Log");
+        sb.AppendLine("           zResourcePrecacher7MC - Resource Precache Execution Log");
         sb.AppendLine("================================================================================");
         sb.AppendLine($"Timestamp       : {report.Timestamp:yyyy-MM-dd HH:mm:ss} UTC");
         sb.AppendLine($"Server Name     : {report.ServerHostname}");

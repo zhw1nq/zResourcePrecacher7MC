@@ -1,4 +1,4 @@
-namespace zResourcePrecacher7GC.Vpk;
+namespace zResourcePrecacher7MC.Vpk;
 
 using System.Collections.Generic;
 

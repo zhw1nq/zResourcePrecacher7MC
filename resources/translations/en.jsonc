@@ -1,5 +1,5 @@
 {
-  "prefix": "[GOLD]zResourcePrecacher7GC [SILVER]» ",
+  "prefix": "[GOLD]zResourcePrecacher7MC [SILVER]» ",
   "command.no_permission": "[RED]You do not have permission to execute this command.",
   "command.reload.start": "[YELLOW]Reloading configuration and precache entries...",
   "command.reload.success": "[GREEN]Configuration reloaded successfully. [GOLD]{0}[GREEN] resources prepared across [GOLD]{1}[GREEN] package(s).",

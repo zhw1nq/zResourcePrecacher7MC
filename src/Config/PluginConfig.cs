@@ -1,4 +1,4 @@
-namespace zResourcePrecacher7GC.Config;
+namespace zResourcePrecacher7MC.Config;
 
 using System;
 using System.Collections.Generic;
@@ -71,7 +71,7 @@ public sealed class DiscordConfig
     public string WebhookUrl { get; set; } = string.Empty;
 
     [JsonPropertyName("BotName")]
-    public string BotName { get; set; } = "zResourcePrecacher7GC";
+    public string BotName { get; set; } = "zResourcePrecacher7MC";
 
     [JsonPropertyName("AvatarUrl")]
     public string AvatarUrl { get; set; } = string.Empty;

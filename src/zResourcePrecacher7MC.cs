@@ -1,4 +1,4 @@
-namespace zResourcePrecacher7GC;
+namespace zResourcePrecacher7MC;
 
 using System;
 using Microsoft.Extensions.Configuration;
@@ -7,26 +7,26 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SwiftlyS2.Shared;
 using SwiftlyS2.Shared.Plugins;
-using zResourcePrecacher7GC.Commands;
-using zResourcePrecacher7GC.Config;
-using zResourcePrecacher7GC.Discord;
-using zResourcePrecacher7GC.Events;
-using zResourcePrecacher7GC.Reporting;
-using zResourcePrecacher7GC.Services;
-using zResourcePrecacher7GC.Vpk;
+using zResourcePrecacher7MC.Commands;
+using zResourcePrecacher7MC.Config;
+using zResourcePrecacher7MC.Discord;
+using zResourcePrecacher7MC.Events;
+using zResourcePrecacher7MC.Reporting;
+using zResourcePrecacher7MC.Services;
+using zResourcePrecacher7MC.Vpk;
 
 [PluginMetadata(
-    Id = "zResourcePrecacher7GC",
-    Version = "1.0.0",
-    Name = "zResourcePrecacher7GC",
+    Id = "zResourcePrecacher7MC",
+    Version = "1.1.0",
+    Name = "zResourcePrecacher7MC",
     Author = "vhming",
-    Description = "zResourcePrecacher7GC")]
-public partial class zResourcePrecacher7GCPlugin : BasePlugin
+    Description = "zResourcePrecacher7MC")]
+public partial class zResourcePrecacher7MCPlugin : BasePlugin
 {
     private ServiceProvider? serviceProvider;
     private IDisposable? configChangeSubscription;
 
-    public zResourcePrecacher7GCPlugin(ISwiftlyCore core) : base(core)
+    public zResourcePrecacher7MCPlugin(ISwiftlyCore core) : base(core)
     {
     }
 
@@ -41,7 +41,7 @@ public partial class zResourcePrecacher7GCPlugin : BasePlugin
     public override void Load(bool hotReload)
     {
         this.Core.Configuration
-            .InitializeWithTemplate("config.jsonc", "template.jsonc")
+            .InitializeWithTemplate("config.jsonc", "config.template.jsonc")
             .Configure(builder =>
             {
                 builder.AddJsonFile(
@@ -52,7 +52,7 @@ public partial class zResourcePrecacher7GCPlugin : BasePlugin
 
         var services = new ServiceCollection();
         services.AddSwiftly(this.Core);
-        services.AddOptionsWithValidateOnStart<PluginConfig>().BindConfiguration("zResourcePrecacher7GC");
+        services.AddOptionsWithValidateOnStart<PluginConfig>().BindConfiguration("zResourcePrecacher7MC");
 
         services.AddSingleton<IVpkArchiveReader, VpkArchiveReader>();
         services.AddSingleton<IPrecacheReporter, PrecacheReporter>();

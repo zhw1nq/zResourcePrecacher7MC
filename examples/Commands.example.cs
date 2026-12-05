@@ -1,11 +1,11 @@
 using SwiftlyS2.Shared.Commands;
 
-namespace zResourcePrecacher7GC;
+namespace zResourcePrecacher7MC;
 
 /// <summary>
 /// This is an example that shows how to use commands.
 /// </summary>
-public partial class zResourcePrecacher7GC
+public partial class zResourcePrecacher7MC
 {
   public void InitializeCommands()
   {

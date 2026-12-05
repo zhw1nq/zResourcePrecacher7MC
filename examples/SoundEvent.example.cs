@@ -1,11 +1,11 @@
 using SwiftlyS2.Shared.Sounds;
 
-namespace zResourcePrecacher7GC;
+namespace zResourcePrecacher7MC;
 
 /// <summary>
 /// This is an example that shows how to use sound event.
 /// </summary>
-public partial class zResourcePrecacher7GC {
+public partial class zResourcePrecacher7MC {
 
   public void InitializeSoundEvent() {
 

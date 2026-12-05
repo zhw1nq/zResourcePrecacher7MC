@@ -2,11 +2,11 @@ using SwiftlyS2.Shared.Misc;
 using SwiftlyS2.Shared.NetMessages;
 using SwiftlyS2.Shared.ProtobufDefinitions;
 
-namespace zResourcePrecacher7GC;
+namespace zResourcePrecacher7MC;
 
 
 /// This is an example that shows various net message API.
-public partial class zResourcePrecacher7GC {
+public partial class zResourcePrecacher7MC {
 
   public void InitializeNetMessage() {
 

@@ -1,4 +1,4 @@
-namespace zResourcePrecacher7GC.Services;
+namespace zResourcePrecacher7MC.Services;
 
 using System;
 using System.Collections.Generic;
@@ -9,10 +9,10 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SwiftlyS2.Shared;
 using SwiftlyS2.Shared.Events;
-using zResourcePrecacher7GC.Config;
-using zResourcePrecacher7GC.Discord;
-using zResourcePrecacher7GC.Reporting;
-using zResourcePrecacher7GC.Vpk;
+using zResourcePrecacher7MC.Config;
+using zResourcePrecacher7MC.Discord;
+using zResourcePrecacher7MC.Reporting;
+using zResourcePrecacher7MC.Vpk;
 
 public sealed class PrecacheService : IPrecacheService
 {

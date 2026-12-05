@@ -7,9 +7,9 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
-    <AssemblyName>zResourcePrecacher7GC</AssemblyName>
+    <AssemblyName>zResourcePrecacher7MC</AssemblyName>
     <OutputPath>$(MSBuildThisFileDirectory)build/</OutputPath>
-    <PublishDir>$(OutputPath)publish/zResourcePrecacher7GC</PublishDir>
+    <PublishDir>$(OutputPath)publish/zResourcePrecacher7MC</PublishDir>
   </PropertyGroup>
 
   <ItemGroup>

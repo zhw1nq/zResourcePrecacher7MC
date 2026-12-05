@@ -1,4 +1,4 @@
-namespace zResourcePrecacher7GC.Discord;
+namespace zResourcePrecacher7MC.Discord;
 
 using System;
 using System.Collections.Generic;
@@ -11,8 +11,8 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using zResourcePrecacher7GC.Config;
-using zResourcePrecacher7GC.Reporting;
+using zResourcePrecacher7MC.Config;
+using zResourcePrecacher7MC.Reporting;
 
 public sealed class DiscordWebhookService : IDiscordWebhookService
 {
@@ -65,7 +65,7 @@ public sealed class DiscordWebhookService : IDiscordWebhookService
                 ["timestamp"] = report.Timestamp.ToString("o", CultureInfo.InvariantCulture),
                 ["footer"] = new Dictionary<string, string>
                 {
-                    ["text"] = "zResourcePrecacher7GC • SwiftlyS2"
+                    ["text"] = "zResourcePrecacher7MC • SwiftlyS2"
                 },
                 ["fields"] = new List<object>
                 {
@@ -80,7 +80,7 @@ public sealed class DiscordWebhookService : IDiscordWebhookService
 
             var payloadObject = new Dictionary<string, object?>
             {
-                ["username"] = string.IsNullOrWhiteSpace(config.BotName) ? "zResourcePrecacher7GC" : config.BotName,
+                ["username"] = string.IsNullOrWhiteSpace(config.BotName) ? "zResourcePrecacher7MC" : config.BotName,
                 ["embeds"] = new[] { embed }
             };
 
@@ -95,7 +95,7 @@ public sealed class DiscordWebhookService : IDiscordWebhookService
             string logText = this.reporter.FormatReportText(report);
 
             using var request = new HttpRequestMessage(HttpMethod.Post, config.WebhookUrl);
-            request.Headers.UserAgent.Add(new ProductInfoHeaderValue("zResourcePrecacher7GC", "1.0.0"));
+            request.Headers.UserAgent.Add(new ProductInfoHeaderValue("zResourcePrecacher7MC", "1.0.0"));
 
             if (config.AttachLogFile)
             {

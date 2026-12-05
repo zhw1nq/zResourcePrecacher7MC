@@ -1,14 +1,14 @@
-namespace zResourcePrecacher7GC.Commands;
+namespace zResourcePrecacher7MC.Commands;
 
 using System;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Options;
 using SwiftlyS2.Shared;
 using SwiftlyS2.Shared.Commands;
-using zResourcePrecacher7GC.Config;
-using zResourcePrecacher7GC.Discord;
-using zResourcePrecacher7GC.Reporting;
-using zResourcePrecacher7GC.Services;
+using zResourcePrecacher7MC.Config;
+using zResourcePrecacher7MC.Discord;
+using zResourcePrecacher7MC.Reporting;
+using zResourcePrecacher7MC.Services;
 
 public sealed class PrecacheCommands
 {
@@ -29,7 +29,7 @@ public sealed class PrecacheCommands
         this.configMonitor = configMonitor;
     }
 
-    [Command("precache_reload", false, "admin.precache.reload", "Reloads zResourcePrecacher7GC configuration and resources")]
+    [Command("precache_reload", false, "admin.precache.reload", "Reloads zResourcePrecacher7MC configuration and resources")]
     [CommandAlias("resprecache_reload", false)]
     public void OnPrecacheReloadCommand(ICommandContext context)
     {
@@ -54,7 +54,7 @@ public sealed class PrecacheCommands
             $"{this.core.Localizer["prefix"]}{this.core.Localizer["command.reload.success", this.precacheService.PreparedResourceCount, this.precacheService.ScannedPackageCount]}");
     }
 
-    [Command("precache_status", false, "admin.precache.status", "Displays zResourcePrecacher7GC current statistics")]
+    [Command("precache_status", false, "admin.precache.status", "Displays zResourcePrecacher7MC current statistics")]
     [CommandAlias("resprecache_status", false)]
     public void OnPrecacheStatusCommand(ICommandContext context)
     {
