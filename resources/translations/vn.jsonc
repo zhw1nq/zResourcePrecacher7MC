@@ -1,5 +1,5 @@
 {
-  "prefix": "[GOLD]zResourcePrecacher7MC [SILVER]» ",
+  "prefix": "[GOLD]7MC [SILVER]»[DEFAULT]",
   "command.no_permission": "[RED]Bạn không có quyền thực hiện lệnh này.",
   "command.reload.start": "[YELLOW]Đang tải lại cấu hình và danh sách tài nguyên...",
   "command.reload.success": "[GREEN]Đã tải lại cấu hình thành công. Sẵn sàng nạp [GOLD]{0}[GREEN] tài nguyên từ [GOLD]{1}[GREEN] gói VPK.",
