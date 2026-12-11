@@ -15,12 +15,7 @@ using zResourcePrecacher7MC.Reporting;
 using zResourcePrecacher7MC.Services;
 using zResourcePrecacher7MC.Vpk;
 
-[PluginMetadata(
-    Id = "zResourcePrecacher7MC",
-    Version = "1.1.0",
-    Name = "zResourcePrecacher7MC",
-    Author = "vhming",
-    Description = "zResourcePrecacher7MC")]
+[PluginMetadata(Id = "zResourcePrecacher7MC", Version = "3.5.0", Name = "zResourcePrecacher7MC", Author = "vhming", Description = "")]
 public partial class zResourcePrecacher7MCPlugin : BasePlugin
 {
     private ServiceProvider? serviceProvider;
@@ -41,7 +36,7 @@ public partial class zResourcePrecacher7MCPlugin : BasePlugin
     public override void Load(bool hotReload)
     {
         this.Core.Configuration
-            .InitializeWithTemplate("config.jsonc", "config.template.jsonc")
+            .InitializeWithTemplate("config.jsonc", "template.jsonc")
             .Configure(builder =>
             {
                 builder.AddJsonFile(
