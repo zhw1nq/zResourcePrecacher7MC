@@ -61,6 +61,8 @@ public sealed class CdnSyncService : ICdnSyncService
         {
             Timeout = Timeout.InfiniteTimeSpan
         };
+        this.httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("zResourcePrecacher7MC/3.7.2");
+        this.httpClient.DefaultRequestHeaders.Accept.ParseAdd("*/*");
     }
 
     public void Start()
