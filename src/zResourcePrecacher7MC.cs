@@ -15,7 +15,7 @@ using zResourcePrecacher7MC.Reporting;
 using zResourcePrecacher7MC.Services;
 using zResourcePrecacher7MC.Vpk;
 
-[PluginMetadata(Id = "zResourcePrecacher7MC", Version = "3.7.0", Name = "zResourcePrecacher7MC", Author = "vhming", Description = "")]
+[PluginMetadata(Id = "zResourcePrecacher7MC", Version = "3.7.1", Name = "zResourcePrecacher7MC", Author = "vhming", Description = "")]
 public partial class zResourcePrecacher7MCPlugin : BasePlugin
 {
     private ServiceProvider? serviceProvider;
@@ -53,6 +53,7 @@ public partial class zResourcePrecacher7MCPlugin : BasePlugin
         services.AddSingleton<IPrecacheReporter, PrecacheReporter>();
         services.AddSingleton<IDiscordWebhookService, DiscordWebhookService>();
         services.AddSingleton<IPrecacheService, PrecacheService>();
+        services.AddSingleton<ICdnSyncService, CdnSyncService>();
 
         services.AddSingleton<PrecacheEventListener>();
         services.AddSingleton<PrecacheCommands>();
@@ -68,11 +69,15 @@ public partial class zResourcePrecacher7MCPlugin : BasePlugin
         var precacheService = this.serviceProvider.GetRequiredService<IPrecacheService>();
         precacheService.Reload();
 
+        var cdnSyncService = this.serviceProvider.GetRequiredService<ICdnSyncService>();
+        cdnSyncService.Start();
+
         var configMonitor = this.serviceProvider.GetRequiredService<IOptionsMonitor<PluginConfig>>();
         this.configChangeSubscription = configMonitor.OnChange(_ =>
         {
             this.Core.Logger.LogInformation("Configuration reloaded. Re-indexing precache resources...");
             precacheService.Reload();
+            cdnSyncService.TriggerSync("config-reload");
         });
     }
 
