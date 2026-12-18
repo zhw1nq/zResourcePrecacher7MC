@@ -220,6 +220,7 @@ public sealed class CdnSyncService : ICdnSyncService
             if (anyChanged)
             {
                 SaveState(statePath, localState);
+                this.precacheService.MarkPendingReload();
                 this.core.Scheduler.NextTick(() =>
                 {
                     this.logger.LogInformation("CDN VPK updates applied. Reloading precache resources...");

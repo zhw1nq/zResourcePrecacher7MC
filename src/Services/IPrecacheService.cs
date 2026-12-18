@@ -9,6 +9,7 @@ public interface IPrecacheService
     string CurrentMapName { get; }
 
     void Reload();
+    void MarkPendingReload();
     void SetCurrentMap(string mapName);
     void ExecutePrecache(IOnPrecacheResourceEvent @event);
 }

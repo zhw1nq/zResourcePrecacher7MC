@@ -26,6 +26,7 @@ public sealed class PrecacheService : IPrecacheService
     private readonly List<string> preparedResources = new();
     private readonly List<PrecacheVpkSummary> vpkSummaries = new();
     private readonly List<PrecacheReportItem> preparedReportItems = new();
+    private volatile bool reloadPending;
 
     public int PreparedResourceCount
     {
@@ -73,8 +74,14 @@ public sealed class PrecacheService : IPrecacheService
         }
     }
 
+    public void MarkPendingReload()
+    {
+        this.reloadPending = true;
+    }
+
     public void Reload()
     {
+        this.reloadPending = false;
         PluginConfig config = this.configMonitor.CurrentValue;
         var uniqueSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var newResources = new List<string>();
@@ -191,6 +198,11 @@ public sealed class PrecacheService : IPrecacheService
     public void ExecutePrecache(IOnPrecacheResourceEvent @event)
     {
         PluginConfig config = this.configMonitor.CurrentValue;
+        if (this.reloadPending || (config.ScanAssetsDirectory && this.ScannedPackageCount == 0 && this.HasAnyVpkInAssets(config.AssetsDirectory)))
+        {
+            this.Reload();
+        }
+
         var stopwatch = Stopwatch.StartNew();
 
         List<string> resourcesToPrecache;
@@ -253,6 +265,34 @@ public sealed class PrecacheService : IPrecacheService
                 }
             });
         }
+    }
+
+    private bool HasAnyVpkInAssets(string assetsDirectory)
+    {
+        try
+        {
+            string pluginBase = string.IsNullOrWhiteSpace(this.core.PluginPath)
+                ? AppContext.BaseDirectory
+                : this.core.PluginPath;
+            string assetsDir = Path.Combine(pluginBase, assetsDirectory);
+            if (!Directory.Exists(assetsDir))
+            {
+                return false;
+            }
+
+            foreach (string vpkPath in Directory.EnumerateFiles(assetsDir, "*.vpk", SearchOption.AllDirectories))
+            {
+                if (!vpkPath.EndsWith("_000.vpk", StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+        }
+        catch
+        {
+        }
+
+        return false;
     }
 
     private static string NormalizePath(string path)
