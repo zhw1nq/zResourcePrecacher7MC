@@ -15,17 +15,20 @@ public sealed class PrecacheCommands
 {
     private readonly ISwiftlyCore core;
     private readonly IPrecacheService precacheService;
+    private readonly ICdnSyncService cdnSyncService;
     private readonly IDiscordWebhookService discordService;
     private readonly IOptionsMonitor<PluginConfig> configMonitor;
 
     public PrecacheCommands(
         ISwiftlyCore core,
         IPrecacheService precacheService,
+        ICdnSyncService cdnSyncService,
         IDiscordWebhookService discordService,
         IOptionsMonitor<PluginConfig> configMonitor)
     {
         this.core = core;
         this.precacheService = precacheService;
+        this.cdnSyncService = cdnSyncService;
         this.discordService = discordService;
         this.configMonitor = configMonitor;
     }
@@ -50,6 +53,7 @@ public sealed class PrecacheCommands
         context.Reply(this.FormatMessage(context, "command.reload.start"));
 
         this.precacheService.Reload();
+        this.cdnSyncService.TriggerSync("manual-reload");
 
         context.Reply(
             this.FormatMessage(context, "command.reload.success", this.precacheService.PreparedResourceCount, this.precacheService.ScannedPackageCount));

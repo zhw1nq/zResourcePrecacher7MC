@@ -55,6 +55,9 @@ public sealed class PluginConfig
     [JsonPropertyName("Discord")]
     public DiscordConfig Discord { get; set; } = new();
 
+    [JsonPropertyName("CdnSync")]
+    public CdnSyncConfig CdnSync { get; set; } = new();
+
     [JsonPropertyName("Resources")]
     public HashSet<string> Resources { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
@@ -90,4 +93,22 @@ public sealed class DiscordConfig
 
     [JsonPropertyName("LocalLogDirectory")]
     public string LocalLogDirectory { get; set; } = "logs/precache";
+}
+
+public sealed class CdnSyncConfig
+{
+    [JsonPropertyName("Enabled")]
+    public bool Enabled { get; set; } = true;
+
+    [JsonPropertyName("MetaUrl")]
+    public string MetaUrl { get; set; } = "https://cdn.vhming.com/uploader/precache/meta.jsonc";
+
+    [JsonPropertyName("DeleteRemovedPackages")]
+    public bool DeleteRemovedPackages { get; set; } = false;
+
+    [JsonPropertyName("RequestTimeoutSeconds")]
+    public int RequestTimeoutSeconds { get; set; } = 60;
+
+    [JsonPropertyName("StateFileName")]
+    public string StateFileName { get; set; } = "cdn_state.json";
 }
