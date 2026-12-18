@@ -15,7 +15,7 @@ using zResourcePrecacher7MC.Reporting;
 using zResourcePrecacher7MC.Services;
 using zResourcePrecacher7MC.Vpk;
 
-[PluginMetadata(Id = "zResourcePrecacher7MC", Version = "3.7.2", Name = "zResourcePrecacher7MC", Author = "vhming", Description = "")]
+[PluginMetadata(Id = "zResourcePrecacher7MC", Version = "3.7.3", Name = "zResourcePrecacher7MC", Author = "vhming", Description = "")]
 public partial class zResourcePrecacher7MCPlugin : BasePlugin
 {
     private ServiceProvider? serviceProvider;
