@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -57,8 +58,43 @@ public sealed class DiscordWebhookService : IDiscordWebhookService
         {
             int color = ParseColorHex(config.EmbedColorHex, report.FailedCount > 0);
             var statusLabel = report.FailedCount == 0
-                ? $"✅ `{report.PassedCount}/{report.TotalCount}`"
-                : $"⚠️ `{report.PassedCount}/{report.TotalCount}` (`{report.FailedCount}` err)";
+                ? $"✅ `{report.PassedCount}` pass • ⚠️ `{report.WarningCount}` warn"
+                : $"✅ `{report.PassedCount}` pass • ⚠️ `{report.WarningCount}` warn • ❌ `{report.FailedCount}` fail";
+
+            var fields = new List<object>
+            {
+                new { name = "Map", value = $"`{report.MapName}`", @inline = true },
+                new { name = "Packages", value = $"`{report.VpkPackages.Count}` VPK", @inline = true },
+                new { name = "Total", value = $"`{report.TotalCount}` items", @inline = true },
+                new { name = "Status", value = statusLabel, @inline = false }
+            };
+
+            var extSummary = report.Items
+                .Where(x => !string.IsNullOrWhiteSpace(x.Extension))
+                .GroupBy(x => x.Extension.ToLowerInvariant(), StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(g => g.Count())
+                .ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
+                .Take(15)
+                .Select(g => $"`{g.Key}` ({g.Count()})")
+                .ToList();
+
+            if (extSummary.Count > 0)
+            {
+                fields.Add(new { name = "Extensions", value = string.Join(", ", extSummary), @inline = false });
+            }
+
+            if (report.VpkPackages.Count > 0)
+            {
+                var pkgLines = report.VpkPackages
+                    .Take(15)
+                    .Select(p => $"`{p.PackageName}`: {p.EntryCount} pass");
+                string pkgValue = string.Join("\n", pkgLines);
+                if (report.VpkPackages.Count > 15)
+                {
+                    pkgValue += $"\n… +{report.VpkPackages.Count - 15} more";
+                }
+                fields.Add(new { name = "VPK Packages", value = pkgValue, @inline = false });
+            }
 
             var embed = new Dictionary<string, object?>
             {
@@ -69,12 +105,7 @@ public sealed class DiscordWebhookService : IDiscordWebhookService
                 {
                     ["text"] = $"zResourcePrecacher7MC • {report.ElapsedMilliseconds}ms"
                 },
-                ["fields"] = new List<object>
-                {
-                    new { name = "Map", value = $"`{report.MapName}`", @inline = true },
-                    new { name = "Packages", value = $"`{report.VpkPackages.Count}` VPK", @inline = true },
-                    new { name = "Assets", value = statusLabel, @inline = true }
-                }
+                ["fields"] = fields
             };
 
             var payloadObject = new Dictionary<string, object?>
@@ -90,8 +121,8 @@ public sealed class DiscordWebhookService : IDiscordWebhookService
 
             string payloadJson = JsonSerializer.Serialize(payloadObject);
             string safeMapName = string.Join("_", report.MapName.Split(Path.GetInvalidFileNameChars()));
-            string fileName = $"precache_{safeMapName}_{report.Timestamp:yyyyMMdd_HHmmss}.txt";
-            string logText = this.reporter.FormatReportText(report);
+            string fileName = $"precache_{safeMapName}_{report.Timestamp:yyyyMMdd_HHmmss}.html";
+            string htmlContent = this.reporter.FormatReportHtml(report);
 
             using var request = new HttpRequestMessage(HttpMethod.Post, config.WebhookUrl);
             request.Headers.UserAgent.Add(new ProductInfoHeaderValue("zResourcePrecacher7MC", "1.0.0"));
@@ -103,8 +134,8 @@ public sealed class DiscordWebhookService : IDiscordWebhookService
                 var jsonContent = new StringContent(payloadJson, Encoding.UTF8, "application/json");
                 multipartContent.Add(jsonContent, "payload_json");
 
-                var fileContent = new ByteArrayContent(Encoding.UTF8.GetBytes(logText));
-                fileContent.Headers.ContentType = new MediaTypeHeaderValue("text/plain");
+                var fileContent = new ByteArrayContent(Encoding.UTF8.GetBytes(htmlContent));
+                fileContent.Headers.ContentType = new MediaTypeHeaderValue("text/html") { CharSet = "utf-8" };
                 multipartContent.Add(fileContent, "files[0]", fileName);
 
                 request.Content = multipartContent;

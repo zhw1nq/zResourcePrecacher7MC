@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -16,6 +17,8 @@ using zResourcePrecacher7MC.Vpk;
 
 public sealed class PrecacheService : IPrecacheService
 {
+    private static readonly Regex ChunkVpkRegex = new(@"_\d{3}\.vpk$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     private readonly ISwiftlyCore core;
     private readonly IVpkArchiveReader vpkReader;
     private readonly IDiscordWebhookService discordService;
@@ -23,9 +26,9 @@ public sealed class PrecacheService : IPrecacheService
     private readonly ILogger<PrecacheService> logger;
 
     private readonly object syncLock = new();
-    private readonly List<string> preparedResources = new();
+    private readonly List<PreparedEntry> preparedResources = new();
     private readonly List<PrecacheVpkSummary> vpkSummaries = new();
-    private readonly List<PrecacheReportItem> preparedReportItems = new();
+    private readonly List<PrecacheReportItem> skippedReportItems = new();
     private volatile bool reloadPending;
 
     public int PreparedResourceCount
@@ -84,9 +87,9 @@ public sealed class PrecacheService : IPrecacheService
         this.reloadPending = false;
         PluginConfig config = this.configMonitor.CurrentValue;
         var uniqueSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var newResources = new List<string>();
+        var newResources = new List<PreparedEntry>();
         var newVpks = new List<PrecacheVpkSummary>();
-        var newReportItems = new List<PrecacheReportItem>();
+        var newSkippedItems = new List<PrecacheReportItem>();
 
         string pluginBase = string.IsNullOrWhiteSpace(this.core.PluginPath)
             ? AppContext.BaseDirectory
@@ -113,37 +116,52 @@ public sealed class PrecacheService : IPrecacheService
             {
                 foreach (string vpkPath in Directory.EnumerateFiles(assetsDir, "*.vpk", SearchOption.AllDirectories))
                 {
-                    if (vpkPath.EndsWith("_000.vpk", StringComparison.OrdinalIgnoreCase))
+                    if (ChunkVpkRegex.IsMatch(vpkPath))
                     {
                         continue;
                     }
 
-                    string packageName = Path.GetFileName(vpkPath);
-                    IReadOnlyList<string> entries = this.vpkReader.ReadResourcePaths(vpkPath, config.ResourceExtensions);
+                    string packageName = Path.GetRelativePath(assetsDir, vpkPath).Replace('\\', '/');
+                    IReadOnlyList<VpkResourceEntry> entries = this.vpkReader.ReadResourceEntries(vpkPath);
                     int addedFromThisVpk = 0;
 
-                    foreach (string entry in entries)
+                    foreach (VpkResourceEntry entry in entries)
                     {
-                        string normalized = NormalizePath(entry);
+                        string normalized = NormalizePath(entry.Path);
+                        if (string.IsNullOrEmpty(normalized))
+                        {
+                            continue;
+                        }
+
                         if (uniqueSet.Add(normalized))
                         {
-                            newResources.Add(normalized);
-                            newReportItems.Add(new PrecacheReportItem(normalized, PrecacheItemStatus.Pass));
+                            newResources.Add(new PreparedEntry(normalized, packageName, entry.Extension, entry.SizeBytes));
                             addedFromThisVpk++;
                         }
                         else
                         {
-                            newReportItems.Add(new PrecacheReportItem(normalized, PrecacheItemStatus.Warn, "Duplicate resource skipped"));
+                            newSkippedItems.Add(new PrecacheReportItem(
+                                normalized,
+                                PrecacheItemStatus.Warn,
+                                "Duplicate resource skipped",
+                                packageName,
+                                entry.Extension,
+                                entry.SizeBytes));
                         }
                     }
 
                     newVpks.Add(new PrecacheVpkSummary
                     {
                         PackageName = packageName,
-                        EntryCount = addedFromThisVpk
+                        EntryCount = addedFromThisVpk,
+                        TotalEntries = entries.Count
                     });
 
-                    this.logger.LogInformation("Indexed VPK '{PackageName}' with {Count} resource entries.", packageName, addedFromThisVpk);
+                    this.logger.LogInformation(
+                        "Indexed VPK '{PackageName}' with {Count} unique resource entries ({Total} total).",
+                        packageName,
+                        addedFromThisVpk,
+                        entries.Count);
                 }
             }
         }
@@ -160,22 +178,19 @@ public sealed class PrecacheService : IPrecacheService
                 string normalized = NormalizePath(rawPath);
                 string ext = Path.GetExtension(normalized).TrimStart('.');
 
-                if (!config.ResourceExtensions.Contains(ext))
-                {
-                    string reason = $"Unsupported extension: '{ext}'";
-                    this.logger.LogWarning("Resource '{Path}' skipped: {Reason}", rawPath, reason);
-                    newReportItems.Add(new PrecacheReportItem(normalized, PrecacheItemStatus.Warn, reason));
-                    continue;
-                }
-
                 if (uniqueSet.Add(normalized))
                 {
-                    newResources.Add(normalized);
-                    newReportItems.Add(new PrecacheReportItem(normalized, PrecacheItemStatus.Pass));
+                    newResources.Add(new PreparedEntry(normalized, "Config", ext, 0));
                 }
                 else
                 {
-                    newReportItems.Add(new PrecacheReportItem(normalized, PrecacheItemStatus.Warn, "Duplicate resource in configuration skipped"));
+                    newSkippedItems.Add(new PrecacheReportItem(
+                        normalized,
+                        PrecacheItemStatus.Warn,
+                        "Duplicate resource in configuration skipped",
+                        "Config",
+                        ext,
+                        0));
                 }
             }
         }
@@ -188,11 +203,14 @@ public sealed class PrecacheService : IPrecacheService
             this.vpkSummaries.Clear();
             this.vpkSummaries.AddRange(newVpks);
 
-            this.preparedReportItems.Clear();
-            this.preparedReportItems.AddRange(newReportItems);
+            this.skippedReportItems.Clear();
+            this.skippedReportItems.AddRange(newSkippedItems);
         }
 
-        this.logger.LogInformation("Prepared {Total} resources across {VpkCount} VPK package(s) and configuration.", newResources.Count, newVpks.Count);
+        this.logger.LogInformation(
+            "Prepared {Total} resources across {VpkCount} VPK package(s) and configuration.",
+            newResources.Count,
+            newVpks.Count);
     }
 
     public void ExecutePrecache(IOnPrecacheResourceEvent @event)
@@ -205,26 +223,52 @@ public sealed class PrecacheService : IPrecacheService
 
         var stopwatch = Stopwatch.StartNew();
 
-        List<string> resourcesToPrecache;
+        List<PreparedEntry> resourcesToPrecache;
         List<PrecacheVpkSummary> vpks;
         List<PrecacheReportItem> reportItems;
 
         lock (this.syncLock)
         {
-            resourcesToPrecache = new List<string>(this.preparedResources);
+            resourcesToPrecache = new List<PreparedEntry>(this.preparedResources);
             vpks = new List<PrecacheVpkSummary>(this.vpkSummaries);
-            reportItems = new List<PrecacheReportItem>(this.preparedReportItems);
+            reportItems = new List<PrecacheReportItem>(this.skippedReportItems.Count + this.preparedResources.Count);
+            reportItems.AddRange(this.skippedReportItems);
         }
 
         int precachedCount = 0;
-        foreach (string path in resourcesToPrecache)
-        {
-            @event.AddItem(path);
-            precachedCount++;
+        int failedCount = 0;
 
-            if (config.Log && config.VerboseLog)
+        for (int i = 0; i < resourcesToPrecache.Count; i++)
+        {
+            PreparedEntry entry = resourcesToPrecache[i];
+            try
             {
-                this.logger.LogInformation("Precaching \"{Resource}\" [{Index}/{Total}]", path, precachedCount, resourcesToPrecache.Count);
+                @event.AddItem(entry.Path);
+                precachedCount++;
+                reportItems.Add(new PrecacheReportItem(
+                    entry.Path,
+                    PrecacheItemStatus.Pass,
+                    null,
+                    entry.PackageName,
+                    entry.Extension,
+                    entry.SizeBytes));
+
+                if (config.Log && config.VerboseLog)
+                {
+                    this.logger.LogInformation("Precaching \"{Resource}\" [{Index}/{Total}]", entry.Path, i + 1, resourcesToPrecache.Count);
+                }
+            }
+            catch (Exception ex)
+            {
+                failedCount++;
+                reportItems.Add(new PrecacheReportItem(
+                    entry.Path,
+                    PrecacheItemStatus.Fail,
+                    ex.Message,
+                    entry.PackageName,
+                    entry.Extension,
+                    entry.SizeBytes));
+                this.logger.LogError(ex, "Failed to precache \"{Resource}\": {Message}", entry.Path, ex.Message);
             }
         }
 
@@ -237,7 +281,12 @@ public sealed class PrecacheService : IPrecacheService
 
         if (config.Log)
         {
-            this.logger.LogInformation("Precached {Count} resources in {Elapsed}ms for map '{Map}'.", precachedCount, stopwatch.ElapsedMilliseconds, activeMap);
+            this.logger.LogInformation(
+                "Precached {Count} resources ({Failed} failed) in {Elapsed}ms for map '{Map}'.",
+                precachedCount,
+                failedCount,
+                stopwatch.ElapsedMilliseconds,
+                activeMap);
         }
 
         var report = new PrecacheReport
@@ -282,7 +331,7 @@ public sealed class PrecacheService : IPrecacheService
 
             foreach (string vpkPath in Directory.EnumerateFiles(assetsDir, "*.vpk", SearchOption.AllDirectories))
             {
-                if (!vpkPath.EndsWith("_000.vpk", StringComparison.OrdinalIgnoreCase))
+                if (!ChunkVpkRegex.IsMatch(vpkPath))
                 {
                     return true;
                 }
@@ -305,4 +354,6 @@ public sealed class PrecacheService : IPrecacheService
 
         return normalized;
     }
+
+    private sealed record PreparedEntry(string Path, string PackageName, string Extension, long SizeBytes);
 }

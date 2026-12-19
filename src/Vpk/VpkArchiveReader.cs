@@ -15,9 +15,9 @@ public sealed class VpkArchiveReader : IVpkArchiveReader
         this.logger = logger;
     }
 
-    public IReadOnlyList<string> ReadResourcePaths(string vpkFilePath, ISet<string> allowedExtensions)
+    public IReadOnlyList<VpkResourceEntry> ReadResourceEntries(string vpkFilePath)
     {
-        var results = new List<string>();
+        var results = new List<VpkResourceEntry>();
 
         if (!File.Exists(vpkFilePath))
         {
@@ -37,15 +37,7 @@ public sealed class VpkArchiveReader : IVpkArchiveReader
 
             foreach (var fileType in package.Entries)
             {
-                string extension = fileType.Key;
-                string baseExtension = extension.EndsWith("_c", StringComparison.OrdinalIgnoreCase)
-                    ? extension[..^2]
-                    : extension;
-
-                if (!allowedExtensions.Contains(extension) && !allowedExtensions.Contains(baseExtension))
-                {
-                    continue;
-                }
+                string extension = fileType.Key.Trim().TrimStart('.');
 
                 foreach (PackageEntry entry in fileType.Value)
                 {
@@ -57,7 +49,16 @@ public sealed class VpkArchiveReader : IVpkArchiveReader
                     }
 
                     string normalized = fullPath.Replace('\\', '/').Trim().TrimStart('/');
-                    results.Add(normalized);
+                    if (string.IsNullOrEmpty(normalized))
+                    {
+                        continue;
+                    }
+
+                    string normalizedExt = extension.EndsWith("_c", StringComparison.OrdinalIgnoreCase)
+                        ? extension[..^2]
+                        : extension;
+
+                    results.Add(new VpkResourceEntry(normalized, normalizedExt, entry.TotalLength));
                 }
             }
         }

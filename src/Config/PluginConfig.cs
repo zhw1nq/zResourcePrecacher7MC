@@ -24,34 +24,6 @@ public sealed class PluginConfig
     [JsonPropertyName("StatusPermission")]
     public string StatusPermission { get; set; } = "admin.precache.status";
 
-    [JsonPropertyName("ResourceExtensions")]
-    public HashSet<string> ResourceExtensions { get; set; } = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "vmdl", "vmdl_c",
-        "vpcf", "vpcf_c",
-        "vmat", "vmat_c",
-        "vcompmat", "vcompmat_c",
-        "vtex", "vtex_c",
-        "vsnd", "vsnd_c",
-        "vdata", "vdata_c",
-        "vpost", "vpost_c",
-        "vsurf", "vsurf_c",
-        "vanmgrph", "vanmgrph_c",
-        "vmix", "vmix_c",
-        "vnmclip", "vnmclip_c",
-        "vrman", "vrman_c",
-        "vrr_c",
-        "vsc",
-        "vsmart", "vsmart_c",
-        "vsnap", "vsnap_c",
-        "vsndevts", "vsndevts_c",
-        "vsndgrps",
-        "vsndstck", "vsndstck_c",
-        "vsvg", "vsvg_c",
-        "vts", "vts_c",
-        "vxml", "vxml_c"
-    };
-
     [JsonPropertyName("Discord")]
     public DiscordConfig Discord { get; set; } = new();
 

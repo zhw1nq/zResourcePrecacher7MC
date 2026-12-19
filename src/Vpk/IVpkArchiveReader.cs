@@ -2,7 +2,9 @@ namespace zResourcePrecacher7MC.Vpk;
 
 using System.Collections.Generic;
 
+public sealed record VpkResourceEntry(string Path, string Extension, long SizeBytes);
+
 public interface IVpkArchiveReader
 {
-    IReadOnlyList<string> ReadResourcePaths(string vpkFilePath, ISet<string> allowedExtensions);
+    IReadOnlyList<VpkResourceEntry> ReadResourceEntries(string vpkFilePath);
 }

@@ -1,14 +1,11 @@
 namespace zResourcePrecacher7MC.Commands;
 
 using System;
-using System.Threading.Tasks;
 using Microsoft.Extensions.Options;
 using SwiftlyS2.Shared;
 using SwiftlyS2.Shared.Commands;
 using SwiftlyS2.Shared.Translation;
 using zResourcePrecacher7MC.Config;
-using zResourcePrecacher7MC.Discord;
-using zResourcePrecacher7MC.Reporting;
 using zResourcePrecacher7MC.Services;
 
 public sealed class PrecacheCommands
@@ -16,20 +13,17 @@ public sealed class PrecacheCommands
     private readonly ISwiftlyCore core;
     private readonly IPrecacheService precacheService;
     private readonly ICdnSyncService cdnSyncService;
-    private readonly IDiscordWebhookService discordService;
     private readonly IOptionsMonitor<PluginConfig> configMonitor;
 
     public PrecacheCommands(
         ISwiftlyCore core,
         IPrecacheService precacheService,
         ICdnSyncService cdnSyncService,
-        IDiscordWebhookService discordService,
         IOptionsMonitor<PluginConfig> configMonitor)
     {
         this.core = core;
         this.precacheService = precacheService;
         this.cdnSyncService = cdnSyncService;
-        this.discordService = discordService;
         this.configMonitor = configMonitor;
     }
 
@@ -86,57 +80,6 @@ public sealed class PrecacheCommands
 
         context.Reply(
             this.FormatMessage(context, "command.status.discord", discordStatus));
-    }
-
-    [Command("precache_testwebhook", false, "admin.precache.reload", "Dispatches a test precache report to Discord webhook")]
-    [CommandAlias("resprecache_testwebhook", false)]
-    public void OnPrecacheTestWebhookCommand(ICommandContext context)
-    {
-        PluginConfig config = this.configMonitor.CurrentValue;
-
-        if (context.IsSentByPlayer && context.Sender != null)
-        {
-            string requiredPermission = config.ReloadPermission;
-            if (!string.IsNullOrWhiteSpace(requiredPermission) &&
-                !this.core.Permission.PlayerHasPermission(context.Sender.SteamID, requiredPermission))
-            {
-                context.Reply(this.FormatMessage(context, "command.no_permission"));
-                return;
-            }
-        }
-
-        if (!config.Discord.Enabled || string.IsNullOrWhiteSpace(config.Discord.WebhookUrl))
-        {
-            context.Reply(this.FormatMessage(context, "command.webhook.disabled"));
-            return;
-        }
-
-        context.Reply(this.FormatMessage(context, "command.webhook.sending"));
-
-        var report = new PrecacheReport
-        {
-            Timestamp = DateTimeOffset.UtcNow,
-            ServerHostname = this.core.ConVar.FindAsString("hostname")?.ValueAsString ?? "Counter-Strike 2 Server",
-            MapName = this.precacheService.CurrentMapName,
-            ElapsedMilliseconds = 1
-        };
-
-        report.VpkPackages.Add(new PrecacheVpkSummary { PackageName = "test_package.vpk", EntryCount = 2 });
-        report.Items.Add(new PrecacheReportItem("characters/models/test/test_agent.vmdl", PrecacheItemStatus.Pass));
-        report.Items.Add(new PrecacheReportItem("soundevents/test/test_sound.vsndevts", PrecacheItemStatus.Pass));
-
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                await this.discordService.DispatchReportAsync(report, config.Discord);
-                context.Reply(this.FormatMessage(context, "command.webhook.success"));
-            }
-            catch (Exception ex)
-            {
-                context.Reply(this.FormatMessage(context, "command.webhook.failed", ex.Message));
-            }
-        });
     }
 
     private ILocalizer GetContextLocalizer(ICommandContext context)
