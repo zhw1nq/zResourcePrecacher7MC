@@ -1,4 +1,4 @@
-﻿namespace zResourcePrecacher7MC;
+namespace zResourcePrecacher7MC;
 
 using System;
 using Microsoft.Extensions.Configuration;
@@ -15,7 +15,7 @@ using zResourcePrecacher7MC.Reporting;
 using zResourcePrecacher7MC.Services;
 using zResourcePrecacher7MC.Vpk;
 
-[PluginMetadata(Id = "zResourcePrecacher7MC", Version = "3.9.0", Name = "zResourcePrecacher7MC", Author = "vhming", Description = "")]
+[PluginMetadata(Id = "zResourcePrecacher7MC", Version = "4.0.0", Name = "zResourcePrecacher7MC", Author = "vhming", Description = "")]
 public partial class zResourcePrecacher7MCPlugin : BasePlugin
 {
     private ServiceProvider? serviceProvider;

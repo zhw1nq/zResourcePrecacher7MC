@@ -2,7 +2,6 @@
   "zResourcePrecacher7MC": {
     "Log": true,
     "VerboseLog": false,
-    // Automatically scan AssetsDirectory for .vpk archives
     "ScanAssetsDirectory": true,
     "AssetsDirectory": "Assets",
     "ReloadPermission": "admin.precache.reload",
@@ -18,7 +17,6 @@
       "SaveLocalLogFile": true,
       "LocalLogDirectory": "logs/precache"
     },
-    // Auto-sync .vpk files from CDN using meta.jsonc (name + revision + url)
     "CdnSync": {
       "Enabled": true,
       "MetaUrl": "https://cdn.vhming.com/uploader/precache/meta.jsonc",
@@ -26,7 +24,6 @@
       "RequestTimeoutSeconds": 60,
       "StateFileName": "cdn_state.json"
     },
-    // Manual engine-relative resource paths (e.g. "characters/models/custom/admin_ct.vmdl")
     "Resources": [],
     "Version": 1
   }
