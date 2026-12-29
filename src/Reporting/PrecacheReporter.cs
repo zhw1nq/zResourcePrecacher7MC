@@ -158,7 +158,7 @@ public sealed class PrecacheReporter : IPrecacheReporter
                 summaryStats += $", <span class=\"c-fail\">{gFail} fail</span>";
             }
 
-            sb.Append($"<details open><summary class=\"v\">{WebUtility.HtmlEncode(group.Key)} ({gCount} files — {summaryStats})</summary>");
+            sb.Append($"<details open><summary class=\"v\">{WebUtility.HtmlEncode(group.Key)} ({gCount} files - {summaryStats})</summary>");
             RenderNode(tree, sb);
             sb.Append("</details>");
         }
